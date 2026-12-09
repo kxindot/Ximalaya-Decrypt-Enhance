@@ -8,6 +8,8 @@
 
 ## 功能
 
+以下图形 / 交互功能面向 Windows 端；Unix / macOS 使用 CLI（见「Unix / macOS 安装（CLI）」）。
+
 - 单个文件解密：从文件选择窗口选一个 `.xm` 文件。
 - 批量解密：选择文件夹后处理其中第一层的 `.xm` 文件，不会递归扫描子目录。
 - 自动识别格式：解密后保存为 `m4a`、`mp3`、`flac` 或 `wav`。
@@ -32,6 +34,31 @@ README.md
 
 如果你更想看源码或自己构建，Release 页面也可以直接下载源码，下面是源码运行方法。
 
+## Unix / macOS 安装（CLI）
+
+需要 Python 3.10+；如果系统 Python 较旧，安装脚本会尝试用 uv 获取兼容解释器。
+
+```bash
+git clone https://github.com/kxindot/Ximalaya-Decrypt-Enhance.git
+cd Ximalaya-Decrypt-Enhance
+./install.sh
+```
+
+安装器把命令放到 `~/.local/bin`（或 `$XDG_BIN_HOME`）。如果该目录不在 PATH，脚本会打印 `export PATH="$HOME/.local/bin:$PATH"` 指引；不会修改 shell 启动文件。
+
+```bash
+xm-decrypt --help
+xm-decrypt 某个文件.xm
+xm-decrypt 某个目录 -o 输出目录
+xm-decrypt 某个目录 --recursive --rename
+xm-decrypt 某个目录 --json --quiet
+xm-decrypt rename 某个音频目录
+```
+
+卸载：`./install.sh --uninstall`。Windows 用户继续使用 Release 中的 EXE。
+
+图形界面 / 交互式菜单仅 Windows 与源码 GUI 使用；Unix / macOS 安装包只提供 CLI。
+
 ## 源码运行
 
 建议使用 64 位 Windows 和 Python 3.10 或更高版本。进入项目目录后，在 PowerShell 执行：
@@ -40,7 +67,7 @@ README.md
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install mutagen pycryptodome wasmtime python-magic-bin
+python -m pip install mutagen pycryptodome wasmtime
 python main.py
 ```
 
@@ -50,14 +77,14 @@ python main.py
 .\.venv\Scripts\python.exe main.py
 ```
 
-源码运行时，`xm_encryptor.wasm` 必须和 `main.py` 放在同一目录。
+源码运行时，`xm_encryptor.wasm` 位于包内 `ximalaya_decrypt/data/`，由源码树直接提供；Release 的 EXE 已打包，不需要单独准备。
 
 ## 解密流程
 
 1. 运行 `main.py`，或者双击 `Ximalaya-Decrypt.exe`。
 2. 选择“解密单个文件”或“批量解密文件”。
 3. 选择是否使用 XM 文件内的集数生成前缀，例如 `0204 - 标题.m4a`。
-4. 选择输出目录；不指定时，文件会放到程序目录下的 `output` 文件夹。
+4. 选择输出目录；不指定时，文件会放到当前工作目录下的 `output` 文件夹。
 5. 等待任务完成。失败文件会列出文件名和原因，其他文件会继续处理。
 
 输出目录大致如下：
@@ -101,12 +128,24 @@ output/
 这是源码运行时的依赖问题。确认当前终端使用的是你安装依赖的 Python，然后重新执行：
 
 ```powershell
-python -m pip install mutagen pycryptodome wasmtime python-magic-bin
+python -m pip install mutagen pycryptodome wasmtime
 ```
 
 ### 找不到 `xm_encryptor.wasm`
 
-只有源码运行才需要这个文件。确认它和 `main.py` 在同一目录；Release 里的 EXE 已经把它打包进去了。
+只有源码运行才需要这个文件。它位于包内 `ximalaya_decrypt/data/`，由源码树直接提供；Release 里的 EXE 已经把它打包进去了。
+
+### Linux / macOS 安装后提示 `xm-decrypt: command not found`
+
+把 `~/.local/bin` 加入 PATH，或使用安装脚本打印的 `export PATH="$HOME/.local/bin:$PATH"`。
+
+### 安装时提示 Python 版本不足
+
+安装 Python 3.10+ 或 uv 后，重新执行 `./install.sh`。
+
+### 如何卸载 CLI
+
+执行 `./install.sh --uninstall`。卸载不会删除已解密的音频。
 
 ### `unexpected format`
 

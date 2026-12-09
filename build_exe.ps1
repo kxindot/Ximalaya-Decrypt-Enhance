@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location -LiteralPath $projectRoot
 
-python -m pip install --upgrade pyinstaller mutagen pycryptodome wasmtime python-magic-bin
+python -m pip install --upgrade pyinstaller mutagen pycryptodome wasmtime
 
 $wasmtimeDll = python -c "import pathlib, wasmtime; print(pathlib.Path(wasmtime.__file__).parent / 'win32-x86_64' / '_wasmtime.dll')"
 $wasmtimeDll = $wasmtimeDll.Trim()
@@ -13,7 +13,7 @@ if (-not (Test-Path -LiteralPath $wasmtimeDll)) {
 
 pyinstaller --noconfirm --clean --onefile --console `
     --name Ximalaya-Decrypt `
-    --add-data "xm_encryptor.wasm;." `
+    --add-data "ximalaya_decrypt/data/xm_encryptor.wasm;ximalaya_decrypt/data" `
     --add-binary "$wasmtimeDll;wasmtime/win32-x86_64" `
     main.py
 

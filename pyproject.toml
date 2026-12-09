@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ximalaya-decrypt"
+dynamic = ["version"]
+description = "喜马拉雅 XM 文件解密 CLI"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mutagen>=1.48,<2",
+    "pycryptodome>=3.20",
+    "wasmtime>=20",
+]
+
+[project.scripts]
+xm-decrypt = "ximalaya_decrypt.cli:main"
+
+[tool.setuptools]
+packages = ["ximalaya_decrypt"]
+
+[tool.setuptools.dynamic]
+version = {attr = "ximalaya_decrypt.__version__"}
+
+[tool.setuptools.package-data]
+ximalaya_decrypt = ["data/*.wasm"]
